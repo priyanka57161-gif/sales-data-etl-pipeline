@@ -1,0 +1,122 @@
+{
+  "nbformat": 4,
+  "nbformat_minor": 0,
+  "metadata": {
+    "colab": {
+      "provenance": []
+    },
+    "kernelspec": {
+      "name": "python3",
+      "display_name": "Python 3"
+    },
+    "language_info": {
+      "name": "python"
+    }
+  },
+  "cells": [
+    {
+      "cell_type": "code",
+      "execution_count": null,
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "0w7MylS8JofQ",
+        "outputId": "adb50d81-2036-4ebc-e144-21587bff6554"
+      },
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "STEP 1: DATA EXTRACTION\n",
+            "   order_id customer_name   product  quantity  unit_price order_date\n",
+            "0       101          Ravi    Laptop         2       45000 2026-01-05\n",
+            "1       102         Priya    Mobile         1       18000 2026-01-06\n",
+            "2       103         Kiran    Tablet         3       15000 2026-01-07\n",
+            "3       104           Anu  Keyboard         2        1200 2026-01-08\n",
+            "4       105         Rahul     Mouse         5         500 2026-01-09\n",
+            "\n",
+            "STEP 2: DATA TRANSFORMATION\n",
+            "\n",
+            "STEP 3: DATA VALIDATION\n",
+            "Missing values: 0\n",
+            "Duplicate records: 0\n",
+            "Total records: 10\n",
+            "\n",
+            "STEP 4: DATA LOADING\n",
+            "Cleaned data saved successfully!\n",
+            "\n",
+            "STEP 5: PRODUCT-WISE SALES\n",
+            "product\n",
+            "Keyboard      6000\n",
+            "Laptop      135000\n",
+            "Mobile       54000\n",
+            "Monitor      12000\n",
+            "Mouse         2500\n",
+            "Tablet       60000\n",
+            "Name: total_sales, dtype: int64\n",
+            "\n",
+            "TOTAL REVENUE: 269500\n",
+            "\n",
+            "ETL PIPELINE COMPLETED SUCCESSFULLY!\n"
+          ]
+        }
+      ],
+      "source": [
+        "\n",
+        "import pandas as pd\n",
+        "import os\n",
+        "\n",
+        "# Create sample sales dataset\n",
+        "data = {\n",
+        "    \"order_id\": [101, 102, 103, 104, 105, 106, 107, 108, 109, 110],\n",
+        "    \"customer_name\": [\"Ravi\", \"Priya\", \"Kiran\", \"Anu\", \"Rahul\",\n",
+        "                      \"Sneha\", \"Arjun\", \"Divya\", \"Manoj\", \"Keerthi\"],\n",
+        "    \"product\": [\"Laptop\", \"Mobile\", \"Tablet\", \"Keyboard\", \"Mouse\",\n",
+        "                \"Monitor\", \"Laptop\", \"Mobile\", \"Tablet\", \"Keyboard\"],\n",
+        "    \"quantity\": [2, 1, 3, 2, 5, 1, 1, 2, 1, 3],\n",
+        "    \"unit_price\": [45000, 18000, 15000, 1200, 500,\n",
+        "                   12000, 45000, 18000, 15000, 1200],\n",
+        "    \"order_date\": pd.date_range(\"2026-01-05\", periods=10)\n",
+        "}\n",
+        "\n",
+        "df = pd.DataFrame(data)\n",
+        "\n",
+        "# EXTRACT\n",
+        "print(\"STEP 1: DATA EXTRACTION\")\n",
+        "print(df.head())\n",
+        "\n",
+        "# TRANSFORM\n",
+        "print(\"\\nSTEP 2: DATA TRANSFORMATION\")\n",
+        "\n",
+        "df = df.drop_duplicates()\n",
+        "df = df.dropna()\n",
+        "\n",
+        "df[\"total_sales\"] = df[\"quantity\"] * df[\"unit_price\"]\n",
+        "\n",
+        "# VALIDATE\n",
+        "print(\"\\nSTEP 3: DATA VALIDATION\")\n",
+        "print(\"Missing values:\", df.isnull().sum().sum())\n",
+        "print(\"Duplicate records:\", df.duplicated().sum())\n",
+        "print(\"Total records:\", len(df))\n",
+        "\n",
+        "# LOAD\n",
+        "os.makedirs(\"output\", exist_ok=True)\n",
+        "df.to_csv(\"output/cleaned_sales.csv\", index=False)\n",
+        "\n",
+        "print(\"\\nSTEP 4: DATA LOADING\")\n",
+        "print(\"Cleaned data saved successfully!\")\n",
+        "\n",
+        "# ANALYSIS\n",
+        "print(\"\\nSTEP 5: PRODUCT-WISE SALES\")\n",
+        "summary = df.groupby(\"product\")[\"total_sales\"].sum()\n",
+        "print(summary)\n",
+        "\n",
+        "print(\"\\nTOTAL REVENUE:\", df[\"total_sales\"].sum())\n",
+        "\n",
+        "print(\"\\nETL PIPELINE COMPLETED SUCCESSFULLY!\")"
+      ]
+    }
+  ]
+}
