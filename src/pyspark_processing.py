@@ -1,51 +1,42 @@
 
 from pyspark.sql import SparkSession
-from pyspark.sql.functions import col
+from pyspark.sql.functions import col, sum
 
-def process_sales_data():
+spark = SparkSession.builder \
+    .appName("RetailDataProcessing") \
+    .getOrCreate()
 
-    spark = SparkSession.builder \
-        .appName("SalesDataProcessing") \
-        .master("local[*]") \
-        .getOrCreate()
+df = spark.read.csv(
+    "data/raw_sales.csv",
+    header=True,
+    inferSchema=True
+)
 
-    print("Starting PySpark processing...")
+cleaned_df = df.dropDuplicates().dropna()
 
-    df = spark.read.csv(
-        "data/sales.csv",
-        header=True,
-        inferSchema=True
-    )
+cleaned_df = cleaned_df.withColumn(
+    "quantity", col("quantity").cast("double")
+).withColumn(
+    "unit_price", col("unit_price").cast("double")
+)
 
-    # Remove duplicate records
-    df = df.dropDuplicates()
+cleaned_df = cleaned_df.filter(
+    (col("quantity") > 0) &
+    (col("unit_price") > 0)
+)
 
-    # Remove records with missing values
-    df = df.dropna()
+cleaned_df = cleaned_df.withColumn(
+    "total_sales",
+    col("quantity") * col("unit_price")
+)
 
-    # Calculate total sales
-    df = df.withColumn(
-        "total_sales",
-        col("quantity") * col("unit_price")
-    )
+cleaned_df.groupBy("product").agg(
+    sum("total_sales").alias("total_revenue")
+).show()
 
-    print("Processed Sales Data:")
-    df.show()
+cleaned_df.write.mode("overwrite").csv(
+    "output/pyspark_sales",
+    header=True
+)
 
-    # Product-wise sales summary
-    df.groupBy("product") \
-        .sum("total_sales") \
-        .show()
-
-    df.write.mode("overwrite").option(
-        "header", True
-    ).csv("output/pyspark_sales")
-
-    print("PySpark processing completed!")
-
-    spark.stop()
-
-
-if __name__ == "__main__":
-    process_sales_data()
-  
+spark.stop()
