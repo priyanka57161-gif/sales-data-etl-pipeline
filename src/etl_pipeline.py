@@ -1,10 +1,10 @@
-
 import pandas as pd
 import os
 
 # Define file paths
-INPUT_FILE = "data/sales.csv"
+INPUT_FILE = "data/raw_sales.csv"
 OUTPUT_FILE = "output/cleaned_sales.csv"
+
 
 def extract_data():
     """Extract sales data from CSV."""
@@ -17,10 +17,23 @@ def transform_data(df):
     print("Transforming sales data...")
 
     # Remove duplicate records
-    df = df.drop_duplicates()
+    df = df.drop_duplicates().copy()
 
-    # Handle missing values
+    # Convert numeric columns
+    df["quantity"] = pd.to_numeric(
+        df["quantity"], errors="coerce"
+    )
+    df["unit_price"] = pd.to_numeric(
+        df["unit_price"], errors="coerce"
+    )
+
+    # Remove missing and invalid values
     df = df.dropna()
+
+    df = df[
+        (df["quantity"] > 0) &
+        (df["unit_price"] > 0)
+    ].copy()
 
     # Calculate total sales
     df["total_sales"] = df["quantity"] * df["unit_price"]
@@ -49,4 +62,4 @@ def run_pipeline():
 
 if __name__ == "__main__":
     run_pipeline()
-  
+    
